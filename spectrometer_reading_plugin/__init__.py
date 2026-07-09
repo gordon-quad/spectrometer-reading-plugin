@@ -18,7 +18,7 @@ from pioreactor.utils.timing import RepeatedTimer
 from pioreactor.whoami import get_assigned_experiment_name
 from pioreactor.whoami import get_unit_name
 
-from spectrometer_reading_plugin._vendor import adafruit_as7341
+from spectrometer_reading_plugin._vendor import adafruit_as7343
 
 
 def parser(topic: str, payload: pt.MQTTMessagePayload) -> dict:
@@ -36,44 +36,64 @@ def parser(topic: str, payload: pt.MQTTMessagePayload) -> dict:
 register_source_to_sink(
     [
         TopicToParserToTable(
-            "pioreactor/+/+/spectrometer_reading/band_415",
+            "pioreactor/+/+/spectrometer_reading/band_405",
             parser,
-            "as7341_spectrum_readings",
+            "as7343_spectrum_readings",
         ),
         TopicToParserToTable(
-            "pioreactor/+/+/spectrometer_reading/band_445",
+            "pioreactor/+/+/spectrometer_reading/band_425",
             parser,
-            "as7341_spectrum_readings",
+            "as7343_spectrum_readings",
         ),
         TopicToParserToTable(
-            "pioreactor/+/+/spectrometer_reading/band_480",
+            "pioreactor/+/+/spectrometer_reading/band_450",
             parser,
-            "as7341_spectrum_readings",
+            "as7343_spectrum_readings",
+        ),
+        TopicToParserToTable(
+            "pioreactor/+/+/spectrometer_reading/band_475",
+            parser,
+            "as7343_spectrum_readings",
         ),
         TopicToParserToTable(
             "pioreactor/+/+/spectrometer_reading/band_515",
             parser,
-            "as7341_spectrum_readings",
+            "as7343_spectrum_readings",
         ),
         TopicToParserToTable(
             "pioreactor/+/+/spectrometer_reading/band_555",
             parser,
-            "as7341_spectrum_readings",
+            "as7343_spectrum_readings",
         ),
         TopicToParserToTable(
-            "pioreactor/+/+/spectrometer_reading/band_590",
+            "pioreactor/+/+/spectrometer_reading/band_550",
             parser,
-            "as7341_spectrum_readings",
+            "as7343_spectrum_readings",
         ),
         TopicToParserToTable(
-            "pioreactor/+/+/spectrometer_reading/band_630",
+            "pioreactor/+/+/spectrometer_reading/band_600",
             parser,
-            "as7341_spectrum_readings",
+            "as7343_spectrum_readings",
         ),
         TopicToParserToTable(
-            "pioreactor/+/+/spectrometer_reading/band_680",
+            "pioreactor/+/+/spectrometer_reading/band_640",
             parser,
-            "as7341_spectrum_readings",
+            "as7343_spectrum_readings",
+        ),
+        TopicToParserToTable(
+            "pioreactor/+/+/spectrometer_reading/band_690",
+            parser,
+            "as7343_spectrum_readings",
+        ),
+        TopicToParserToTable(
+            "pioreactor/+/+/spectrometer_reading/band_745",
+            parser,
+            "as7343_spectrum_readings",
+        ),
+        TopicToParserToTable(
+            "pioreactor/+/+/spectrometer_reading/band_855",
+            parser,
+            "as7343_spectrum_readings",
         ),
     ]
 )
@@ -84,14 +104,18 @@ class SpectrometerReading(BackgroundJobWithDodgingContrib):
     job_name = "spectrometer_reading"
 
     published_settings = {
-        "band_415": {"datatype": "float", "unit": "AU", "settable": False},
-        "band_445": {"datatype": "float", "unit": "AU", "settable": False},
-        "band_480": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_405": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_425": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_450": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_475": {"datatype": "float", "unit": "AU", "settable": False},
         "band_515": {"datatype": "float", "unit": "AU", "settable": False},
         "band_555": {"datatype": "float", "unit": "AU", "settable": False},
-        "band_590": {"datatype": "float", "unit": "AU", "settable": False},
-        "band_630": {"datatype": "float", "unit": "AU", "settable": False},
-        "band_680": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_550": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_600": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_640": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_690": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_745": {"datatype": "float", "unit": "AU", "settable": False},
+        "band_855": {"datatype": "float", "unit": "AU", "settable": False},
     }
 
     def __init__(self, unit: str, experiment: str, enable_dodging_od: bool = False) -> None:
@@ -101,32 +125,36 @@ class SpectrometerReading(BackgroundJobWithDodgingContrib):
 
         try:
             i2c = board.I2C()
-            self.sensor = adafruit_as7341.AS7341(i2c)
+            self.sensor = adafruit_as7343.AS7343(i2c)
         except Exception:
-            self.logger.error("Is the AS7341 board attached to the Pioreactor HAT?")
+            self.logger.error("Is the AS7343 board attached to the Pioreactor HAT?")
             self.clean_up()
-            raise HardwareNotFoundError("Is the AS7341 board attached to the Pioreactor HAT?")
+            raise HardwareNotFoundError("Is the AS7343 board attached to the Pioreactor HAT?")
 
-        self.sensor.led_current = config.getfloat("spectrometer_reading.config", "led_current_mA")
-        # there is currently a lower-bound to the current. Ex: if a user provided 0, the current is actually 4. https://github.com/adafruit/Adafruit_CircuitPython_AS7341/blob/main/adafruit_as7341.py#L721-L734
+        self.sensor.led_current_ma = config.getfloat("spectrometer_reading.config", "led_current_mA")
+        # there is currently a lower-bound to the current. Ex: if a user provided 0, the current is actually 4. https://github.com/adafruit/Adafruit_CircuitPython_AS7343/blob/main/adafruit_as7343.py#L675-663
 
         self.sensor.gain = 10  # use max gain - vary the LED current to avoid saturation
         self.is_setup_done = False
-        self._background_noise = [0.0] * 8
+        self._background_noise = [0.0] * 12
         self.continuous_sampling_timer: RepeatedTimer | None = None
 
     def record_all_bands(self) -> list[float]:
         raw_channels = list(self.sensor.all_channels)
         normalized_channels = self.normalize_by_gain_time(raw_channels)
 
-        self.band_415 = self.normalize_by_offset(normalized_channels, 0)
-        self.band_445 = self.normalize_by_offset(normalized_channels, 1)
-        self.band_480 = self.normalize_by_offset(normalized_channels, 2)
-        self.band_515 = self.normalize_by_offset(normalized_channels, 3)
-        self.band_555 = self.normalize_by_offset(normalized_channels, 4)
-        self.band_590 = self.normalize_by_offset(normalized_channels, 5)
-        self.band_630 = self.normalize_by_offset(normalized_channels, 6)
-        self.band_680 = self.normalize_by_offset(normalized_channels, 7)
+        self.band_405 = self.normalize_by_offset(normalized_channels, 0)
+        self.band_425 = self.normalize_by_offset(normalized_channels, 1)
+        self.band_450 = self.normalize_by_offset(normalized_channels, 2)
+        self.band_475 = self.normalize_by_offset(normalized_channels, 3)
+        self.band_515 = self.normalize_by_offset(normalized_channels, 4)
+        self.band_555 = self.normalize_by_offset(normalized_channels, 5)
+        self.band_550 = self.normalize_by_offset(normalized_channels, 6)
+        self.band_600 = self.normalize_by_offset(normalized_channels, 7)
+        self.band_640 = self.normalize_by_offset(normalized_channels, 8)
+        self.band_690 = self.normalize_by_offset(normalized_channels, 9)
+        self.band_745 = self.normalize_by_offset(normalized_channels, 10)
+        self.band_855 = self.normalize_by_offset(normalized_channels, 11)
 
         if max(raw_channels) == 2**16 - 1:
             # gain is too high
@@ -139,7 +167,7 @@ class SpectrometerReading(BackgroundJobWithDodgingContrib):
 
     def normalize_by_gain_time(self, band_recordings: list[int]) -> list[float]:
         # we normalize by the gain and integration time
-        # https://ams.com/documents/20143/36005/AS7341_AN000633_1-00.pdf/fc552673-9800-8d60-372d-fc67cf075740
+        # https://ams.com/documents/20143/36005/AS7343_AN000633_1-00.pdf/fc552673-9800-8d60-372d-fc67cf075740
         # section 2.1
         return [x / 2 ** (self.sensor.gain - 1) / self.sensor.atime for x in band_recordings]
 
@@ -152,15 +180,15 @@ class SpectrometerReading(BackgroundJobWithDodgingContrib):
     def turn_on_led(self) -> None:
         if (
             config.getboolean("spectrometer_reading.config", "use_onboard_led")
-            and config.getfloat("spectrometer_reading.config", "led_current_mA") > 0
+            and config.getint("spectrometer_reading.config", "led_current_mA") > 0
         ):
-            self.sensor.led = True
+            self.sensor.led_enabled = True
         else:
             pass
             # see note above
 
     def turn_off_led(self) -> None:
-        self.sensor.led = False  # turn off the LED
+        self.sensor.led_enabled = False  # turn off the LED
 
     def record_background_noise(self) -> None:
         self.turn_off_led()
@@ -241,7 +269,7 @@ class SpectrometerReading(BackgroundJobWithDodgingContrib):
 @run.command(name="spectrometer_reading")
 def start_spectrometer_reading() -> None:
     """
-    Start spectrometer reading from the AS7341 sensor.
+    Start spectrometer reading from the AS7343 sensor.
     """
     unit = get_unit_name()
     exp = get_assigned_experiment_name(unit)

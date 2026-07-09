@@ -1,0 +1,10 @@
+dataset_name: as7343_spectrum_readings_690
+default_order_by: timestamp
+description: This dataset includes spectrometer readings at 690nm.
+display_name: 690nm spectrometer readings
+has_experiment: true
+has_unit: true
+source: spectrometer-reading-plugin
+table: as7343_spectrum_readings_690
+timestamp_columns:
+- timestamp

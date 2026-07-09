@@ -1,9 +1,9 @@
 ---
-data_source: as7341_spectrum_readings_480 # SQL table
+data_source: as7343_spectrum_readings_425 # SQL table
 data_source_column: reading
-title: 480nm readings
-mqtt_topic: spectrometer_reading/band_480
-chart_key: spec_480
+title: 425nm readings
+mqtt_topic: spectrometer_reading/band_425
+chart_key: spec_425
 source: app
 y_axis_label: AU
 interpolation: stepAfter

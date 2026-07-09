@@ -1,0 +1,10 @@
+dataset_name: as7343_spectrum_readings_405
+default_order_by: timestamp
+description: This dataset includes spectrometer readings at 405nm.
+display_name: 405nm spectrometer readings
+has_experiment: true
+has_unit: true
+source: spectrometer-reading-plugin
+table: as7343_spectrum_readings_405
+timestamp_columns:
+- timestamp

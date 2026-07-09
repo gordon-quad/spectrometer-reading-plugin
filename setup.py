@@ -9,7 +9,7 @@ setup(
     name="spectrometer-reading-plugin",
     version="0.4.0",
     license="MIT",
-    description="Take spectrometer readings (between OD readings) from the Adafruit AS7341 attached to your Pioreactor",
+    description="Take spectrometer readings (between OD readings) from the Adafruit AS7343 attached to your Pioreactor",
     long_description=open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
     author_email="info@pioreactor.com",

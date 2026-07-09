@@ -65,9 +65,9 @@ def plugin_module(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     board_mod.I2C = object
     monkeypatch.setitem(sys.modules, "board", board_mod)
 
-    vendor_mod = types.ModuleType("spectrometer_reading_plugin._vendor.adafruit_as7341")
+    vendor_mod = types.ModuleType("spectrometer_reading_plugin._vendor.adafruit_as7343")
 
-    class _AS7341:
+    class _AS7343:
         def __init__(self, i2c) -> None:
             self.led_current: float = 0.0
             self.gain: int = 10
@@ -79,8 +79,8 @@ def plugin_module(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
         def all_channels(self) -> tuple[int, ...]:
             return tuple(self._channels)
 
-    vendor_mod.AS7341 = _AS7341
-    monkeypatch.setitem(sys.modules, "spectrometer_reading_plugin._vendor.adafruit_as7341", vendor_mod)
+    vendor_mod.AS7343 = _AS7343
+    monkeypatch.setitem(sys.modules, "spectrometer_reading_plugin._vendor.adafruit_as7343", vendor_mod)
 
     config_module = importlib.import_module("pioreactor.config")
     for cache_name in ("get_config", "get_leader_hostname", "_get_leader_address", "_get_mqtt_address"):

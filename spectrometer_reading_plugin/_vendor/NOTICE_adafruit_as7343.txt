@@ -1,0 +1,6 @@
+This plugin vendors `adafruit_as7343.py` from:
+https://github.com/adafruit/Adafruit_CircuitPython_AS7343
+
+Downloaded on: 2026-07-08
+License: MIT (see LICENSE_adafruit_as7343.txt)
+SPDX in source: SPDX-FileCopyrightText and SPDX-License-Identifier: MIT
